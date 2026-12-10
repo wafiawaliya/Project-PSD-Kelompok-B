@@ -1,1 +1,77 @@
+# Menampilkan lima baris pertama
+print('Lima observasi pertama:')
+display(data.head())
 
+# Menampilkan ukuran data
+print('Dimensi dataset:', data.shape)
+
+# Menampilkan tipe data tiap kolom
+print('\nTipe data setiap variabel:')
+data.info()
+
+# Variabel target
+target_col = 'SOURCE'
+
+# Variabel numerik = kolom yang berisi angka
+num_cols = data.select_dtypes(include='number').columns.tolist()
+
+# Variabel kategorik = kolom SEX (satu-satunya kolom non-angka selain target)
+cat_cols = ['SEX']
+
+print('Variabel numerik   :', num_cols)
+print('Variabel kategorik :', cat_cols)
+print('Variabel target    :', target_col)
+
+# Nilai terkecil, terbesar, dan jumlah nilai berbeda tiap variabel numerik
+display(data[num_cols].agg(['min', 'max', 'nunique']).T)
+
+# Isi kategori pada SEX dan SOURCE
+print('SEX    :', data['SEX'].unique())
+print('SOURCE :', data['SOURCE'].unique())
+
+# Menghitung statistik deskriptif (count, mean, std, min, kuartil, max)
+display(data[num_cols].describe().T.round(3))
+
+# Jumlah dan persentase tiap kelas
+jumlah = data[target_col].value_counts()
+persen = data[target_col].value_counts(normalize=True) * 100
+display(pd.DataFrame({'Jumlah': jumlah, 'Persentase (%)': persen.round(2)}))
+
+# Perbandingan kelas terbanyak dan tersedikit
+print('Rasio kelas mayoritas : minoritas = %.2f : 1' % (jumlah.max() / jumlah.min()))
+
+#Visualisasi
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Visualisasi 1: diagram batang kelas target
+fig, ax = plt.subplots(figsize=(5, 4))
+sns.countplot(data=data, x=target_col, hue=target_col, order=['out', 'in'],
+              palette='Set2', legend=False, ax=ax)
+for p in ax.patches:   # menulis angka di atas batang
+    ax.annotate(int(p.get_height()), (p.get_x() + p.get_width()/2, p.get_height()),
+                ha='center', va='bottom')
+ax.set_title('Distribusi Kelas Target (SOURCE)')
+plt.tight_layout(); plt.show()
+
+# Visualisasi 2: boxplot tiap fitur numerik, dibedakan per kelas
+fig, axes = plt.subplots(3, 3, figsize=(15, 11))
+for ax, col in zip(axes.ravel(), num_cols):
+    sns.boxplot(data=data, x=target_col, y=col, hue=target_col, order=['out', 'in'],
+                palette='Set2', legend=False, ax=ax)
+    ax.set_title(f'{col} menurut {target_col}')
+plt.tight_layout(); plt.show()
+
+# Visualisasi 3: heatmap korelasi antar fitur numerik
+plt.figure(figsize=(9, 7))
+sns.heatmap(data[num_cols].corr(), annot=True, fmt='.2f', cmap='coolwarm', center=0)
+plt.title('Korelasi Antar Fitur Numerik')
+plt.tight_layout(); plt.show()
+
+# Membandingkan rata-rata setiap fitur numerik antara kelas 'in' dan 'out'
+print('Rata-rata fitur numerik menurut kelas target:')
+display(data.groupby(target_col)[num_cols].mean().round(3).T)
+
+# Melihat proporsi kelas target pada tiap jenis kelamin (dalam persen per baris)
+print('Proporsi SOURCE menurut SEX (%):')
+display(pd.crosstab(data['SEX'], data[target_col], normalize='index').mul(100).round(2))
