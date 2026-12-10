@@ -1,1 +1,57 @@
+# Menghitung jumlah data kosong di setiap kolom
+print('Jumlah missing value per kolom:')
+print(data.isnull().sum())
 
+# Menghitung total data kosong
+print('\nTotal missing value:', data.isnull().sum().sum())
+
+# Menghitung jumlah baris yang duplikat
+print('Jumlah data duplikat:', data.duplicated().sum())
+
+# Memeriksa tipe data (angka harus numerik, SEX dan SOURCE berupa teks)
+print('\nTipe data:')
+print(data.dtypes)
+
+# Memeriksa nilai yang tidak mungkin (nol atau negatif) pada kolom numerik
+print('\nJumlah nilai <= 0:', (data[num_cols] <= 0).sum().sum())
+
+# Memeriksa rentang usia
+print('Usia terkecil dan terbesar:', data['AGE'].min(), 'dan', data['AGE'].max())
+
+# Mendeteksi outlier dengan metode IQR
+hasil = []
+for col in num_cols:
+    q1, q3 = data[col].quantile([0.25, 0.75])   # kuartil 1 dan 3
+    iqr = q3 - q1                               # rentang antar kuartil
+    batas_bawah = q1 - 1.5 * iqr
+    batas_atas = q3 + 1.5 * iqr
+
+    # Menghitung jumlah nilai di luar batas
+    jumlah = ((data[col] < batas_bawah) | (data[col] > batas_atas)).sum()
+    hasil.append([col, round(batas_bawah, 2), round(batas_atas, 2),
+                  jumlah, round(jumlah / len(data) * 100, 2)])
+
+# Menampilkan ringkasan outlier
+display(pd.DataFrame(hasil, columns=['Variabel', 'Batas Bawah', 'Batas Atas',
+                                     'Jumlah Outlier', '% Outlier']))
+
+# Memeriksa isi kategori (tidak boleh ada penulisan ganda seperti 'm' dan 'M')
+print('Jumlah tiap kategori SEX:')
+print(data['SEX'].value_counts())
+print('\nJumlah tiap kategori SOURCE:')
+print(data['SOURCE'].value_counts())
+
+# Memeriksa ada tidaknya spasi berlebih pada kategori
+print('\nSEX bebas spasi berlebih   :', (data['SEX'].str.strip() == data['SEX']).all())
+print('SOURCE bebas spasi berlebih:', (data['SOURCE'].str.strip() == data['SOURCE']).all())
+
+# Memeriksa kesesuaian nilai dengan deskripsi variabel:
+# MCH, MCV, dan MCHC seharusnya bisa dihitung dari tiga variabel dasar
+mch_hitung  = data['HAEMOGLOBINS'] / data['ERYTHROCYTE'] * 10
+mcv_hitung  = data['HAEMATOCRIT'] / data['ERYTHROCYTE'] * 10
+mchc_hitung = data['HAEMOGLOBINS'] / data['HAEMATOCRIT'] * 100
+
+# Selisih terbesar antara nilai di data dan nilai hasil hitungan (diperbaiki menggunakan round() bawaan Python)
+print('Selisih terbesar MCH :', round((mch_hitung - data['MCH']).abs().max(), 3))
+print('Selisih terbesar MCV :', round((mcv_hitung - data['MCV']).abs().max(), 3))
+print('Selisih terbesar MCHC:', round((mchc_hitung - data['MCHC']).abs().max(), 3))
