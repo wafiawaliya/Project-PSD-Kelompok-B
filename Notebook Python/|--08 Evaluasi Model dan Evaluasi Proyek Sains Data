@@ -87,5 +87,3 @@ display(tabel_tuning.round(4))
 hasil_cv = pd.DataFrame(grid_rf.cv_results_)[['param_max_depth', 'param_min_samples_leaf', 'mean_test_score']]
 hasil_cv = hasil_cv.sort_values('mean_test_score', ascending=False).round(4)
 display(hasil_cv)
-
-data.shape
