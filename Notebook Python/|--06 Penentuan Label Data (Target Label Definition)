@@ -1,1 +1,21 @@
+# Memeriksa kelas target: harus tepat dua kelas
+print('Variabel target    :', target_col)
+print('Kelas target:', data['SOURCE'].unique())
+print('Jumlah kelas:', data['SOURCE'].nunique())
 
+# Pengkodean label dan maknanya
+tabel_label = pd.DataFrame({
+    'Kode': [0, 1],
+    'Kelas': ['out', 'in'],
+    'Peran': ['Kelas negatif', 'Kelas positif'],
+    'Makna': ['Pasien rawat jalan', 'Pasien rawat inap']
+})
+display(tabel_label)
+
+# Memeriksa konsistensi label pada data latih dan data uji
+print('\nKelas data latih:', y_train.value_counts().to_dict())
+print('Kelas data uji  :', y_test.value_counts().to_dict())
+
+# Memeriksa nilai target yang hilang (harus 0)
+print('\nMissing target (asli)    :', data['SOURCE'].isnull().sum())
+print('Missing target (setelah kode):', y.isnull().sum())
