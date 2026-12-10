@@ -20,12 +20,11 @@ Proyek ini menerapkan tahapan lengkap *data science workflow* untuk menyelesaika
 ## 2. Anggota Kelompok (Kelompok B)
 
 | No. | Nama Anggota | NIM |
-| :-: | :--- | :--- | :--- |
-| 1 | **Putri Sitanggang** | `K1D025002` | 
-| 2 | **Wafi Awaliya** | `K1D025008` | 
-| 3 | **Musfirotun Masfufah** | `K1D025022` | 
-| 4 | **Tasya Apriani Siregar** | `K1D025023` | 
----
+| :-: | :--- | :---: |
+| 1 | Putri Sitanggang | `K1D025002` |
+| 2 | Wafi Awaliya | `K1D025008` |
+| 3 | Musfirotun Masfufah | `K1D025022` |
+| 4 | Tasya Apriani Siregar | `K1D025023` |
 
 ## 3. Struktur Repositori
 
