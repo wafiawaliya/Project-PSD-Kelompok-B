@@ -1,1 +1,60 @@
+# Import Library dan Membaca Dataset
+import pandas as pd
+import os
 
+# Import Dataset
+data_full = pd.read_csv('/content/data-ori.csv')
+
+# Menampilkan 5 data teratas
+display(data.head())
+
+# Sumber dataset
+print('Sumber: Sadikin, M. (2020). EHR Dataset for Patient Treatment Classification.')
+print('        Mendeley Data, V1. https://doi.org/10.17632/7kv3rctx7m.1')
+
+# Jumlah observasi dan variabel
+print('\nJumlah observasi:', data.shape[0])
+print('Jumlah variabel :', data.shape[1], '(10 fitur + 1 target)')
+
+# Data dictionary
+data_dictionary = pd.DataFrame({
+    'Variabel': ['HAEMATOCRIT', 'HAEMOGLOBINS', 'ERYTHROCYTE', 'LEUCOCYTE', 'THROMBOCYTE',
+                 'MCH', 'MCHC', 'MCV', 'AGE', 'SEX', 'SOURCE'],
+    'Tipe': ['Numerik'] * 9 + ['Kategorik', 'Target (kategorik)'],
+    'Keterangan': ['Persentase volume sel darah merah (hematokrit)',
+                   'Kadar hemoglobin',
+                   'Jumlah sel darah merah (eritrosit)',
+                   'Jumlah sel darah putih (leukosit)',
+                   'Jumlah trombosit',
+                   'Rata-rata berat hemoglobin per sel darah merah',
+                   'Rata-rata konsentrasi hemoglobin per sel darah merah',
+                   'Rata-rata volume sel darah merah',
+                   'Usia pasien (tahun)',
+                   'Jenis kelamin: F = perempuan, M = laki-laki',
+                   'Jenis perawatan: in = rawat inap, out = rawat jalan']
+})
+display(data_dictionary)
+
+# Variabel target dan makna kelasnya
+print('Variabel target: SOURCE')
+print('Kelas positif (1) = in  -> pasien rawat inap')
+print('Kelas negatif (0) = out -> pasien rawat jalan')
+
+#Mengambil 300 Observasi
+from sklearn.model_selection import train_test_split
+
+# Membaca data lengkap
+data_full = pd.read_csv('data-ori.csv')
+
+# Mengambil 300 baris, perbandingan kelas 'in' dan 'out' tetap dijaga
+data, sisa = train_test_split(data_full, train_size=300,
+                              stratify=data_full['SOURCE'], random_state=42)
+
+# Menampilkan ukuran dan jumlah tiap kelas
+print(f'Dari {data_full.shape[0]} observasi diambil {data.shape[0]} observasi secara stratified.')
+print('Dimensi data sampel:', data.shape)
+print('\nJumlah tiap kelas SOURCE:')
+print(data['SOURCE'].value_counts())
+
+# Menyimpan data sampel
+data.to_csv('data-ehr-300.csv', index=False)
