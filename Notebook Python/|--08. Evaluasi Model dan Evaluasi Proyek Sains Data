@@ -1,0 +1,91 @@
+from sklearn.metrics import (accuracy_score, precision_score, recall_score,
+                             f1_score, confusion_matrix, ConfusionMatrixDisplay)
+
+# Fungsi menghitung empat metrik (kelas positif = 1 = rawat inap)
+def hitung_metrik(y_asli, y_prediksi):
+    return [accuracy_score(y_asli, y_prediksi),
+            precision_score(y_asli, y_prediksi, pos_label=1),
+            recall_score(y_asli, y_prediksi, pos_label=1),
+            f1_score(y_asli, y_prediksi, pos_label=1)]
+
+# Confusion matrix kedua model pada data uji
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+for ax, nama, pred in zip(axes, ['Logistic Regression', 'Random Forest'],
+                          [pred_lr_test, pred_rf_test]):
+    cm = confusion_matrix(y_test, pred, labels=[0, 1])
+    ConfusionMatrixDisplay(cm, display_labels=['out (0)', 'in (1)']).plot(
+        ax=ax, cmap='Blues', colorbar=False)
+    ax.set_title(nama)
+plt.tight_layout(); plt.show()
+
+# Menampilkan nilai TP, TN, FP, FN
+for nama, pred in [('Logistic Regression', pred_lr_test), ('Random Forest', pred_rf_test)]:
+    tn, fp, fn, tp = confusion_matrix(y_test, pred, labels=[0, 1]).ravel()
+    print(f'{nama}: TP={tp}, TN={tn}, FP={fp}, FN={fn}')
+
+# Tabel perbandingan kinerja pada data latih dan data uji
+tabel_kinerja = pd.DataFrame([
+    ['Logistic Regression', 'Latih'] + hitung_metrik(y_train, pred_lr_train),
+    ['Logistic Regression', 'Uji']   + hitung_metrik(y_test, pred_lr_test),
+    ['Random Forest', 'Latih']       + hitung_metrik(y_train, pred_rf_train),
+    ['Random Forest', 'Uji']         + hitung_metrik(y_test, pred_rf_test)],
+    columns=['Model', 'Data', 'Accuracy', 'Precision', 'Recall', 'F1-score'])
+display(tabel_kinerja.round(4))
+
+# Selisih kinerja data latih dan data uji (untuk mengecek overfitting)
+metrik = ['Accuracy', 'Precision', 'Recall', 'F1-score']
+for nama in ['Logistic Regression', 'Random Forest']:
+    latih = tabel_kinerja[(tabel_kinerja['Model'] == nama) & (tabel_kinerja['Data'] == 'Latih')][metrik].values[0]
+    uji = tabel_kinerja[(tabel_kinerja['Model'] == nama) & (tabel_kinerja['Data'] == 'Uji')][metrik].values[0]
+    print(nama, '-> selisih latih - uji:', (latih - uji).round(3))
+
+# Pembanding: akurasi jika semua pasien ditebak 'out' (kelas terbanyak)
+print('\nAkurasi tebakan kelas terbanyak:', round(max(y_test.mean(), 1 - y_test.mean()), 3))
+
+# TUNING
+
+from sklearn.model_selection import GridSearchCV
+
+# Parameter yang dicoba
+param_lr = {'C': [0.1, 1, 10]}
+param_rf = {
+    'n_estimators': [100, 200, 300],
+    'max_depth': [3, 5, 7],
+    'min_samples_leaf': [3, 5, 10],
+    'max_features': ['sqrt', 'log2'],
+    'class_weight': [None, 'balanced']
+}
+
+# Mencari parameter terbaik dengan cross-validation 10 lipatan, HANYA dari data latih
+grid_lr = GridSearchCV(LogisticRegression(max_iter=1000, random_state=42), param_lr, cv=10, scoring='f1')
+grid_rf = GridSearchCV(RandomForestClassifier(random_state=42), param_rf, cv=10, scoring='f1')
+grid_lr.fit(X_train_final, y_train)
+grid_rf.fit(X_train_final, y_train)
+
+print('Parameter terbaik Logistic Regression:', grid_lr.best_params_)
+print('Parameter terbaik Random Forest      :', grid_rf.best_params_)
+
+# Model hasil tuning
+model_lr_tuned = grid_lr.best_estimator_
+model_rf_tuned = grid_rf.best_estimator_
+
+# Metrik data latih dan data uji untuk model awal dan model hasil tuning
+daftar_model = [('Logistic Regression (awal)', model_lr),
+                ('Logistic Regression (tuning)', model_lr_tuned),
+                ('Random Forest (awal)', model_rf),
+                ('Random Forest (tuning)', model_rf_tuned)]
+
+baris = []
+for nama, model in daftar_model:
+    baris.append([nama, 'Latih'] + hitung_metrik(y_train, model.predict(X_train_final)))
+    baris.append([nama, 'Uji'] + hitung_metrik(y_test, model.predict(X_test_final)))
+
+tabel_tuning = pd.DataFrame(baris, columns=['Model', 'Data', 'Accuracy', 'Precision', 'Recall', 'F1-score'])
+display(tabel_tuning.round(4))
+
+# Skor F1 cross-validation untuk semua kombinasi parameter Random Forest
+hasil_cv = pd.DataFrame(grid_rf.cv_results_)[['param_max_depth', 'param_min_samples_leaf', 'mean_test_score']]
+hasil_cv = hasil_cv.sort_values('mean_test_score', ascending=False).round(4)
+display(hasil_cv)
+
+data.shape
