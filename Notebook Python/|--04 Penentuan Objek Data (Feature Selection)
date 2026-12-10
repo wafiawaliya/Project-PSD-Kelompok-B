@@ -1,1 +1,60 @@
+# Menampilkan semua kandidat fitur (target SOURCE sudah dipisah ke y)
+print('Kandidat fitur:', X_train.columns.tolist())
+print('Jumlah kandidat fitur:', X_train.shape[1])
 
+# Memastikan variabel target tidak ada di dalam fitur
+print('\nSOURCE ada di fitur?', 'SOURCE' in X_train.columns)
+
+# Memeriksa kolom identitas (ID, nama, nomor pasien) di dalam fitur
+kolom_identitas = [c for c in X_train.columns if 'id' in c.lower() or 'nama' in c.lower()]
+print('Kolom identitas:', kolom_identitas)
+
+# Korelasi tiap fitur numerik dengan target (0 = out, 1 = in), pakai data latih saja
+korelasi_target = X_train[num_cols].corrwith(y_train).round(3)
+display(korelasi_target.sort_values(key=abs, ascending=False))
+
+# Persentase rawat inap pada perempuan dan laki-laki
+display(pd.crosstab(X_train['SEX'], y_train, normalize='index').mul(100).round(1))
+
+# Korelasi antarfitur
+
+import numpy as np
+
+# Fungsi menghitung VIF (makin besar, makin tumpang tindih dengan fitur lain)
+def hitung_vif(Xn):
+    hasil = {}
+    for kolom in Xn.columns:
+        y_k = Xn[kolom].values                                   # fitur yang diuji
+        Z = np.c_[np.ones(len(Xn)), Xn.drop(columns=kolom).values]  # fitur lainnya
+        b = np.linalg.lstsq(Z, y_k, rcond=None)[0]               # regresi linear
+        r2 = 1 - ((y_k - Z @ b)**2).sum() / ((y_k - y_k.mean())**2).sum()
+        hasil[kolom] = 1 / (1 - r2)
+    return pd.Series(hasil).sort_values(ascending=False).round(2)
+
+# VIF sebelum seleksi fitur
+print('VIF sebelum seleksi fitur:')
+display(hitung_vif(X_train[num_cols]))
+
+# Fitur yang dikeluarkan karena sangat berkorelasi dengan fitur lain
+fitur_dibuang = ['HAEMATOCRIT', 'HAEMOGLOBINS', 'MCV']
+
+# Membuat data latih dan data uji baru tanpa fitur tersebut
+X_train_sel = X_train.drop(columns=fitur_dibuang)
+X_test_sel = X_test.drop(columns=fitur_dibuang)
+
+print('Fitur yang digunakan:', X_train_sel.columns.tolist())
+print('Bentuk data latih:', X_train_sel.shape)
+print('Bentuk data uji  :', X_test_sel.shape)
+
+# Cek VIF setelah seleksi fitur
+print('\nVIF setelah seleksi fitur:')
+display(hitung_vif(X_train_sel.select_dtypes(include='number')))
+
+# Heatmap korelasi fitur numerik setelah seleksi fitur (data latih)
+kolom_numerik_sel = X_train_sel.select_dtypes(include='number').columns.tolist()
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(X_train_sel[kolom_numerik_sel].corr(), annot=True, fmt='.2f',
+            cmap='coolwarm', center=0, vmin=-1, vmax=1)
+plt.title('Korelasi Antar Fitur Numerik Setelah Seleksi Fitur')
+plt.tight_layout(); plt.show()
