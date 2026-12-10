@@ -1,1 +1,24 @@
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
 
+# Membuat dua model
+model_lr = LogisticRegression(max_iter=1000, random_state=42)
+model_rf = RandomForestClassifier(n_estimators=100, random_state=42)
+
+# Melatih kedua model dengan data latih yang SAMA
+model_lr.fit(X_train_final, y_train)
+model_rf.fit(X_train_final, y_train)
+
+# Membuat prediksi pada data latih dan data uji
+pred_lr_train = model_lr.predict(X_train_final)
+pred_lr_test = model_lr.predict(X_test_final)
+pred_rf_train = model_rf.predict(X_train_final)
+pred_rf_test = model_rf.predict(X_test_final)
+
+# Menampilkan hasil prediksi pada data uji (0 = out, 1 = in)
+hasil_prediksi = pd.DataFrame({
+    'Aktual': y_test.values,
+    'Prediksi_LogReg': pred_lr_test,
+    'Prediksi_RandomForest': pred_rf_test
+})
+display(hasil_prediksi.head(10))
