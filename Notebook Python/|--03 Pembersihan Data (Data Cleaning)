@@ -1,1 +1,43 @@
+# Cek missing value dan duplikat sebelum dibersihkan
+print('Missing value sebelum:', data.isnull().sum().sum())
+print('Duplikat sebelum     :', data.duplicated().sum())
 
+# Merapikan penulisan kategori (hapus spasi, samakan huruf)
+data['SEX'] = data['SEX'].str.strip().str.upper()        # F atau M
+data['SOURCE'] = data['SOURCE'].str.strip().str.lower()  # in atau out
+
+# Cek tipe data dan ukuran data setelah dibersihkan
+print('\nTipe data:')
+print(data.dtypes)
+print('Dimensi data setelah dibersihkan:', data.shape)
+
+from sklearn.model_selection import train_test_split
+
+# Memisahkan fitur (X) dan target (y), target dikodekan out = 0 dan in = 1
+X = data.drop(columns='SOURCE')
+y = data['SOURCE'].map({'out': 0, 'in': 1})
+
+# Membagi 80% data latih dan 20% data uji (kelas tetap seimbang dengan stratify)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+print('Data latih:', X_train.shape)
+print('Data uji  :', X_test.shape)
+
+# Menyimpan salinan agar data asli tidak berubah
+X_train = X_train.copy()
+X_test = X_test.copy()
+
+# Menghitung median (numerik) dan modus (kategorik) HANYA dari data latih
+median_latih = X_train[num_cols].median()
+modus_sex = X_train['SEX'].mode()[0]
+
+# Mengisi data kosong pada data latih dan data uji dengan nilai dari data latih
+X_train[num_cols] = X_train[num_cols].fillna(median_latih)
+X_test[num_cols] = X_test[num_cols].fillna(median_latih)
+X_train['SEX'] = X_train['SEX'].fillna(modus_sex)
+X_test['SEX'] = X_test['SEX'].fillna(modus_sex)
+
+# Cek tidak ada data kosong tersisa
+print('Missing value data latih:', X_train.isnull().sum().sum())
+print('Missing value data uji  :', X_test.isnull().sum().sum())
