@@ -1,1 +1,39 @@
+# Encoding Variabel Kategorik
+# Menyalin data agar data sebelumnya tidak berubah
+X_train_enc = X_train_sel.copy()
+X_test_enc = X_test_sel.copy()
 
+# Mengubah SEX menjadi angka: F = 0, M = 1
+X_train_enc['SEX'] = X_train_enc['SEX'].map({'F': 0, 'M': 1})
+X_test_enc['SEX'] = X_test_enc['SEX'].map({'F': 0, 'M': 1})
+
+# Cek hasil encoding (tidak boleh ada data kosong)
+print('Missing SEX data latih:', X_train_enc['SEX'].isnull().sum())
+print('Missing SEX data uji  :', X_test_enc['SEX'].isnull().sum())
+print(X_train_enc['SEX'].value_counts())
+
+# Scaling (Standardisasi)
+from sklearn.preprocessing import StandardScaler
+
+# Kolom numerik yang diskalakan (SEX tidak perlu karena sudah 0 dan 1)
+kolom_skala = ['ERYTHROCYTE', 'LEUCOCYTE', 'THROMBOCYTE', 'MCH', 'MCHC', 'AGE']
+
+# Menyalin data
+X_train_final = X_train_enc.copy()
+X_test_final = X_test_enc.copy()
+
+# fit_transform pada data latih: menghitung rata-rata dan simpangan baku dari data latih
+# transform pada data uji: memakai rata-rata dan simpangan baku yang sama dari data latih
+scaler = StandardScaler()
+X_train_final[kolom_skala] = scaler.fit_transform(X_train_enc[kolom_skala])
+X_test_final[kolom_skala] = scaler.transform(X_test_enc[kolom_skala])
+
+# Cek hasil: data latih harus punya rata-rata sekitar 0 dan simpangan baku sekitar 1
+print('Rata-rata dan simpangan baku data latih setelah scaling:')
+display(X_train_final[kolom_skala].agg(['mean', 'std']).round(3))
+
+#Bukti Pembagian Data
+# Bukti pembagian 80:20 (random_state=42, stratify=y) sudah dilakukan di Bagian 4
+print('Data latih:', X_train_final.shape, '| Data uji:', X_test_final.shape)
+print('\nKelas data latih:'); print(y_train.value_counts())
+print('\nKelas data uji:');   print(y_test.value_counts())
