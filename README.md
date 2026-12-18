@@ -30,15 +30,15 @@ Proyek ini menerapkan tahapan lengkap *data science workflow* untuk menyelesaika
 
 ```text
 ├── Dataset/
-│   ├── data-ori.csv                 # Dataset lengkap dari Mendeley Data (4.412 observasi)
-│   └── data-ehr-300.csv             # Dataset sampel hasil Stratified Sampling (300 observasi)
+│   ├── data-ori.csv                 #Dataset lengkap dari Mendeley Data (4.412 observasi)
+│   └── data-ehr-300.csv             #Dataset sampel hasil Stratified Sampling (300 observasi)
 ├── Laporan Akhir/
-│   └── Laporan_Akhir_Kelompok_B.pdf # Laporan lengkap proyek (BAB I–V, Daftar Pustaka, Lampiran)
+│   └── Laporan_Akhir_Kelompok_B.pdf #Laporan lengkap proyek (BAB I–V, Daftar Pustaka, Lampiran)
 ├── Notebook Python/
-│   └── PSD_Kelompok_B.ipynb         # Notebook kode analisis, pemodelan, tuning, dan evaluasi
+│   └── PSD_Kelompok_B.ipynb         #Notebook kode analisis, pemodelan, tuning, dan evaluasi
 ├── Slide Presentasi/
-│   └── Projek_Kelompok_B.pdf        # Salindia (slide) presentasi hasil proyek
-└── README.md                        # Dokumentasi utama repositori
+│   └── Projek_Kelompok_B.pdf        #Salindia (slide) presentasi hasil proyek
+└── README.md                        #Dokumentasi utama repositori
 ```
 
 ---
